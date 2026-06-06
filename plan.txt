@@ -1,0 +1,125 @@
+app cliente
+tablas necesarias
+usuario
+perfil
+carrito
+
+app local
+tablas necesarias
+-ver pedidos
+->productos
+->estado paquete
+
+api back end
+usuario cliente
+carrito cliente
+
+pedido
+
+
+local
+informacion
+productos
+
+vamos a crear el back en express para un aplicacion de delivery de comida.
+las tablas ya estan creadas son las siguientes.
+-- ==========================================
+-- TABLA CLIENTE
+-- ==========================================
+
+CREATE TABLE cliente (
+    id SERIAL PRIMARY KEY,
+    usuario VARCHAR(50) NOT NULL UNIQUE,
+    contrasenia VARCHAR(255) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    direccion TEXT NOT NULL
+);
+
+-- ==========================================
+-- TABLA NEGOCIO
+-- ==========================================
+
+CREATE TABLE negocio (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    direccion TEXT NOT NULL,
+    cadete BOOLEAN DEFAULT FALSE,
+    nombre_cadete VARCHAR(100)
+);
+
+-- ==========================================
+-- TABLA PRODUCTO
+-- ==========================================
+
+CREATE TABLE producto (
+    id SERIAL PRIMARY KEY,
+    id_negocio INTEGER NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    detalle TEXT,
+    precio NUMERIC(10,2) NOT NULL,
+
+    CONSTRAINT fk_producto_negocio
+        FOREIGN KEY (id_negocio)
+        REFERENCES negocio(id)
+        ON DELETE CASCADE
+);
+
+-- ==========================================
+-- TABLA PEDIDO
+-- ==========================================
+
+CREATE TABLE pedido (
+    id SERIAL PRIMARY KEY,
+    id_cliente INTEGER NOT NULL,
+    id_negocio INTEGER NOT NULL,
+
+    estado VARCHAR(50) NOT NULL DEFAULT 'pendiente',
+
+    fecha_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_pedido_cliente
+        FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id),
+
+    CONSTRAINT fk_pedido_negocio
+        FOREIGN KEY (id_negocio)
+        REFERENCES negocio(id)
+);
+
+-- ==========================================
+-- DETALLE DEL PEDIDO
+-- ==========================================
+
+CREATE TABLE detalle_pedido (
+    id SERIAL PRIMARY KEY,
+
+    id_pedido INTEGER NOT NULL,
+    id_producto INTEGER NOT NULL,
+
+    cantidad INTEGER NOT NULL,
+    precio_unitario NUMERIC(10,2) NOT NULL,
+
+    CONSTRAINT fk_detalle_pedido
+        FOREIGN KEY (id_pedido)
+        REFERENCES pedido(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_detalle_producto
+        FOREIGN KEY (id_producto)
+        REFERENCES producto(id)
+);
+
+-- ==========================================
+-- INDICES
+-- ==========================================
+
+CREATE INDEX idx_pedido_cliente
+ON pedido(id_cliente);
+
+CREATE INDEX idx_pedido_negocio
+ON pedido(id_negocio);
+
+CREATE INDEX idx_producto_negocio
+ON producto(id_negocio);
+
+teniendo en cuenta las tablas usadas crearemos la api con los endpoints para cada tabla y sus relaciones.
